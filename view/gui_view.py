@@ -1,6 +1,6 @@
 from PyQt5.QtWidgets import (
-    QApplication, QMainWindow, QPushButton, QLabel, QTextEdit,
-    QVBoxLayout, QWidget, QFileDialog, QHBoxLayout, QProgressBar, QComboBox
+    QMainWindow, QPushButton, QLabel, QTextEdit,
+    QVBoxLayout, QWidget, QHBoxLayout, QProgressBar
 )
 from PyQt5.QtGui import QColor, QTextCharFormat, QSyntaxHighlighter
 from PyQt5.QtCore import Qt
@@ -51,7 +51,7 @@ class JsonHighlighter(QSyntaxHighlighter):
 class OlhoDeThothGUI(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("👁️‍🗨️ Olho de Thoth — Detector de Deepfakes")
+        self.setWindowTitle("👁️‍🗨️ Olho de Thoth")
         self.setGeometry(100, 100, 1000, 700)
         self.setStyleSheet("""
             background-color: #1e1e2f;
@@ -71,44 +71,14 @@ class OlhoDeThothGUI(QMainWindow):
         layout.addWidget(title)
 
         # Subtítulo
-        subtitle = QLabel("Detector Avançado de Deepfakes")
+        subtitle = QLabel("Análise de indícios de IA em imagens e vídeos")
         subtitle.setAlignment(Qt.AlignCenter)
         subtitle.setStyleSheet("font-size: 18px; color: #aaaaaa;")
         layout.addWidget(subtitle)
 
-        # Seção de seleção de modelo
-        model_title = QLabel("🧠 Escolha o Modelo de Inteligência Artificial")
-        model_title.setAlignment(Qt.AlignCenter)
-        model_title.setStyleSheet("font-size: 16px; font-weight: bold; color: #d9dcd6; margin-top: 20px;")
-        layout.addWidget(model_title)
-
-        self.model_combo = QComboBox()
-        self.model_combo.addItems(["Xception", "EfficientNet", "Inception", "ResNet"])
-        self.model_combo.setCurrentText("Xception")
-        self.model_combo.setFixedWidth(250)
-        self.model_combo.setStyleSheet("""
-            QComboBox {
-                background-color: #2a2a3d;
-                color: #e0e0e0;
-                padding: 8px;
-                font-size: 14px;
-                border-radius: 5px;
-                border: 1px solid #555;
-            }
-            QComboBox:hover {
-                border: 1px solid #d291bc;
-            }
-        """)
-
-        combo_layout = QHBoxLayout()
-        combo_layout.addStretch()
-        combo_layout.addWidget(self.model_combo)
-        combo_layout.addStretch()
-        layout.addLayout(combo_layout)
-
         # Botões principais
         btn_layout = QHBoxLayout()
-        self.select_button = QPushButton("📂 Selecionar Vídeo")
+        self.select_button = QPushButton("📂 Selecionar imagem ou vídeo")
         self.analyze_button = QPushButton("🔍 Iniciar Análise")
         self.clear_button = QPushButton("🧹 Limpar Log e Análise")
 
@@ -132,8 +102,8 @@ class OlhoDeThothGUI(QMainWindow):
         btn_layout.addWidget(self.clear_button)
         layout.addLayout(btn_layout)
 
-        # Caminho do vídeo selecionado
-        self.path_label = QLabel("Nenhum vídeo selecionado")
+        self.path_label = QLabel("Nenhum arquivo selecionado")
+        self.path_label.setTextFormat(Qt.PlainText)
         self.path_label.setStyleSheet("color: #bbbbbb; margin-top: 5px;")
         layout.addWidget(self.path_label)
 
@@ -197,16 +167,6 @@ class OlhoDeThothGUI(QMainWindow):
         main_widget.setLayout(layout)
         self.setCentralWidget(main_widget)
 
-        # Exibe a descrição do modelo ao iniciar
-        self.update_model_description()
-
-    def update_model_description(self):
-        from model.info_model import get_model_description
-        model = self.model_combo.currentText()
-        description = get_model_description(model)
-        self.clear_log()
-        self.append_log(description)
-
     # Limpa o log e o resultado JSON
     def clear_analysis(self):
         self.clear_log()
@@ -218,7 +178,12 @@ class OlhoDeThothGUI(QMainWindow):
 
     # Adiciona uma linha ao log
     def append_log(self, message):
-        self.log_box.append(message)
+        cursor = self.log_box.textCursor()
+        cursor.movePosition(cursor.End)
+        if self.log_box.document().characterCount() > 1:
+            cursor.insertBlock()
+        cursor.insertText(message)
+        self.log_box.setTextCursor(cursor)
 
     # Mostra resultado final em formato JSON
     def update_result(self, result_str):

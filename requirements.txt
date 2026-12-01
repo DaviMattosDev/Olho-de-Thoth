@@ -1,8 +1,1 @@
-opencv-python
-numpy
-mediapipe==0.10.13
-tensorflow
-ffmpeg-python
-requests
-pyqt5
-pytesseract
+.[desktop]

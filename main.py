@@ -7,6 +7,7 @@ def main():
     app = QApplication(sys.argv)
     view = OlhoDeThothGUI()
     controller = AppController(view)
+    app.aboutToQuit.connect(controller.wait_for_worker)
     view.show()
     sys.exit(app.exec_())
 

@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "olho-de-thoth"
+version = "0.2.0"
+description = "Análise local de indícios de IA em imagens e vídeos"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = [
+    "Pillow>=11.3,<13",
+    "numpy>=1.26,<3",
+    "onnxruntime>=1.20,<2",
+    "c2pa-python>=0.39,<0.40",
+]
+
+[project.optional-dependencies]
+api = ["anyio>=4.4,<5", "fastapi>=0.115,<1", "uvicorn>=0.30,<1"]
+desktop = ["PyQt5>=5.15,<6"]
+
+[project.scripts]
+thoth-download-model = "olho_de_thoth.visual:download_model_cli"
+
+[tool.setuptools]
+packages = ["olho_de_thoth"]

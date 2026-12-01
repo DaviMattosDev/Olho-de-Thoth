@@ -6,7 +6,12 @@ import os
 # Add the root directory to the Python path
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
-from model.video_analyzer_model import calculate_final_score, load_config
+try:
+    from model.video_analyzer_model import calculate_final_score, load_config
+except ModuleNotFoundError as error:
+    if error.name not in {"cv2", "mediapipe", "tensorflow", "ffmpeg", "pytesseract", "scipy"}:
+        raise
+    raise unittest.SkipTest("Dependências do analisador anterior indisponíveis.") from error
 
 class TestScoringLogic(unittest.TestCase):
 
